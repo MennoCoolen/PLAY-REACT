@@ -1,0 +1,5 @@
+[build]
+  publish = "misinterpreted/public"
+
+[functions]
+  directory = "misinterpreted/netlify/functions"

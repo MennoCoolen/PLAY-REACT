@@ -10,7 +10,7 @@ Menno Coolen, Interaction Essentials, PLAY / REACT, 2026–2027
 
 - `public/index.html`: de volledige website
 - `netlify/functions/interpret.mjs`: vraagt de interpretatie aan Claude
-- `netlify.toml`: instellingen voor Netlify
+- `../netlify.toml`: instellingen voor Netlify, in de hoofdmap van de repository
 
 ## Online zetten
 
