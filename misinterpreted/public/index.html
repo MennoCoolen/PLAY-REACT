@@ -37,7 +37,7 @@ section{display:flex;flex-direction:column;padding:clamp(16px,3vw,40px)}
 #start{gap:24px;height:100%;min-height:520px}
 #start svg{flex:1;min-height:0;width:100%;display:block;overflow:visible}
 #start svg text{font-family:Archivo,"Arial Black",sans-serif;font-weight:900}
-#start .foot{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+#start .foot{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
 #start p{font-size:clamp(19px,2.4vw,26px);line-height:1.25;font-weight:650}
 </style>
 <section id="start">
@@ -48,8 +48,8 @@ section{display:flex;flex-direction:column;padding:clamp(16px,3vw,40px)}
     </svg>
   </h1>
   <div class="foot">
-    <p>You said one thing. AI saw another.</p>
     <button class="go" id="b-start">Start</button>
+    <p>You said one thing. AI saw another.</p>
   </div>
 </section>
 
@@ -205,7 +205,7 @@ const RISK=/\b(suicid\w*|zelfmoord\w*|kill myself|killing myself|end my life|wan
 function clean(o,slipMax,slipMin){
   if(o?.care===true)return{care:true};
   if(!o||typeof o.reading!=='string'||!o.reading.trim()||!Array.isArray(o.forms)||o.forms.length<2)throw Error('shape');
-  return{reading:o.reading.slice(0,160),why:String(o.why||'').slice(0,220),trigger:String(o.trigger||'').slice(0,60),ground:GROUND[o.ground]?o.ground:'white',slip:num(o.slip,slipMin,slipMax,slipMax),forms:o.forms.slice(0,12).filter(f=>f&&typeof f==='object')};
+  return{reading:o.reading.slice(0,160),why:String(o.why||'').slice(0,220),trigger:String(o.trigger||'').slice(0,60),ground:GROUND[o.ground]?o.ground:'white',slip:num(o.slip,slipMin,slipMax,slipMax),forms:o.forms.slice(0,12).filter(f=>f&&typeof f==='object'&&f.w>0&&(f.s!=='text'||f.t))};
 }
 async function interpret(fix){
   if(RISK.test(S.text+' '+fix))return{care:true};
