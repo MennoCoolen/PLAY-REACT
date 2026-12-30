@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Misinterpreted</title>
+<meta name="description" content="You said one thing. AI saw another. Een interactieve ervaring over hoe AI je verkeerd begrijpt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+/* Two inks: blue = what you said, red = what AI saw. Aligned, they print black. */
+:root{--said:#2438ff;--saw:#ff4326;--ink:#14101f;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);color-scheme:light;font:17px/1.5 Archivo,"Arial Black",Arial,sans-serif;font-weight:450;overflow-x:clip;transition:background .3s}
+h1,h2,p{margin:0}
+h2{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:850;letter-spacing:-.02em;text-wrap:balance;outline:0}
+button,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:10px 20px;border:2px solid var(--ink);background:none;font-weight:700;cursor:pointer;text-align:left}
+button:hover{background:var(--ink);color:#fff}
+button.go{background:var(--ink);color:#fff;font-size:20px;padding:14px 30px}
+button.go:hover{background:var(--said);border-color:var(--said)}
+:focus-visible{outline:4px solid var(--said);outline-offset:3px}
+h2:focus-visible{outline:0}
+.lay{mix-blend-mode:multiply}
+main,section{min-height:100%}
+main{height:100%}
+section{display:flex;flex-direction:column;padding:clamp(16px,3vw,40px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#start{gap:24px;height:100%;min-height:520px}
+#start svg{flex:1;min-height:0;width:100%;display:block;overflow:visible}
+#start svg text{font-family:Archivo,"Arial Black",sans-serif;font-weight:900}
+#start .foot{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+#start p{font-size:clamp(19px,2.4vw,26px);line-height:1.25;font-weight:650}
+</style>
+<section id="start">
+  <h1 aria-label="Misinterpreted" style="flex:1;min-height:0;display:flex">
+    <svg viewBox="0 -28 1030 750" preserveAspectRatio="none" aria-hidden="true" style="isolation:isolate">
+      <g class="lay" id="t1" fill="#2438ff"><text x="0" y="226" font-size="310" textLength="1000" lengthAdjust="spacingAndGlyphs">MIS</text><text x="0" y="470" font-size="310" textLength="1000" lengthAdjust="spacingAndGlyphs">INTER</text><text x="0" y="714" font-size="310" textLength="1000" lengthAdjust="spacingAndGlyphs">PRETED</text></g>
+      <g class="lay" id="t2" fill="#ff4326" transform="translate(26 -12)"><text x="0" y="226" font-size="310" textLength="1000" lengthAdjust="spacingAndGlyphs">MIS</text><text x="0" y="470" font-size="310" textLength="1000" lengthAdjust="spacingAndGlyphs">INTER</text><text x="0" y="714" font-size="310" textLength="1000" lengthAdjust="spacingAndGlyphs">PRETED</text></g>
+    </svg>
+  </h1>
+  <div class="foot">
+    <p>You said one thing. AI saw another.</p>
+    <button class="go" id="b-start">Start</button>
+  </div>
+</section>
+
+<style>
+.ask{justify-content:center;gap:24px;max-width:1100px;margin:auto}
+.ask textarea{width:100%;min-height:150px;resize:none;border:0;border-bottom:6px solid var(--said);border-radius:0;background:none;color:var(--said);font-size:clamp(26px,4.4vw,46px);line-height:1.15;font-weight:750;padding:8px 0}
+.ask textarea:focus{outline:0;border-bottom-color:var(--ink)}
+.ask textarea::placeholder{color:#6f7298;font-weight:500}
+.ask .eg button{border-width:1px;font-weight:550;min-height:44px;padding:8px 14px}
+.said{font-size:19px}.said b{color:var(--said)}
+.note{font-size:14px;color:#565266;max-width:62ch}
+</style>
+<section id="input" class="ask" hidden>
+  <h2 tabindex="-1">What’s on your mind?</h2>
+  <textarea id="f-text" maxlength="180" aria-label="Your sentence" placeholder="Type one sentence, in any language"></textarea>
+  <div class="row"><button class="go" id="b-int">Interpret</button><span class="note" id="n-int" role="status"></span></div>
+  <div class="row eg"><span>Or try</span><span class="row" id="egs"></span></div>
+  <p class="note">Your sentence is sent to an AI model to be interpreted. Leave out names and private details.</p>
+</section>
+
+<style>
+#load{justify-content:center;gap:32px}
+#load .big{position:relative;isolation:isolate;font-size:clamp(34px,8vw,104px);line-height:1;font-weight:900;letter-spacing:-.03em;overflow-wrap:anywhere}
+#load .big div{color:var(--said)}
+#load .big div+div{position:absolute;inset:0;color:var(--saw)}
+</style>
+<section id="load" hidden>
+  <h2 tabindex="-1" role="status" style="font-size:20px;letter-spacing:0">Interpreting your words</h2>
+  <div class="big" aria-hidden="true"><div class="lay" id="l1"></div><div class="lay" id="l2"></div></div>
+  <div><button id="b-skip">Use a built-in reading instead</button></div>
+</section>
+
+<style>
+#react{padding:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);height:100%}
+.art{display:block;width:100%;height:100%;isolation:isolate}
+.art text{font-family:Archivo,"Arial Black",sans-serif;font-weight:900}
+#react .pane{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:clamp(18px,3vw,44px);overflow:auto;background:#fff}
+#react .btns{display:grid;gap:10px}
+mark{background:var(--saw);color:var(--ink);padding:0 .15em}
+@media(max-width:640px){#react{display:block;height:auto}#react .art{height:46vh}}
+</style>
+<section id="react" hidden>
+  <svg class="art" id="a-react" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img"></svg>
+  <div class="pane">
+    <p class="said">You said: <b id="r-said"></b></p>
+    <h2 tabindex="-1" id="r-read"></h2>
+    <p id="r-why"></p>
+    <div class="btns">
+      <button data-r="yes">Exactly what I meant.</button>
+      <button data-r="no">That’s not what I meant.</button>
+      <button data-r="half">Somewhere in between.</button>
+    </div>
+    <p class="note" id="r-src"></p>
+  </div>
+</section>
+
+<section id="fix" class="ask" hidden>
+  <h2 tabindex="-1" id="x-h"></h2>
+  <div><p class="said">You said: <b id="x-said"></b></p><p class="said">AI saw: <span id="x-read"></span></p></div>
+  <textarea id="f-fix" maxlength="220" aria-label="Your correction" placeholder="Explain it in your own words"></textarea>
+  <div class="row"><button class="go" id="b-fix">Interpret again</button><button id="b-back">Back</button><span class="note" id="n-fix" role="status"></span></div>
+</section>
+
+<style>
+#result{gap:24px;max-width:1300px;margin:auto}
+#result .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,28px)}
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+figure .art,figure .words{aspect-ratio:1;height:auto;max-height:58vh}
+figure .words{background:var(--said);color:#fff;padding:7%;font-size:clamp(18px,3.4vw,44px);line-height:1.08;font-weight:850;overflow:hidden;overflow-wrap:anywhere}
+figcaption b{display:block;font-weight:800}
+@media(max-width:480px){figcaption{font-size:15px}}
+</style>
+<section id="result" hidden>
+  <h2 tabindex="-1" id="e-h"></h2>
+  <div class="pair">
+    <figure><div class="words" id="e-words"></div><svg class="art" id="a-first" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img"></svg><figcaption><b id="e-l1"></b><span id="e-t1"></span></figcaption></figure>
+    <figure><svg class="art" id="a-last" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img"></svg><figcaption><b id="e-l2"></b><span id="e-t2"></span></figcaption></figure>
+  </div>
+  <div class="row"><button class="go" id="b-again">Say something else</button><button id="b-more">Correct it again</button><button id="b-end">End</button></div>
+  <p class="note" id="e-src"></p>
+</section>
+
+<section id="care" class="ask" hidden>
+  <h2 tabindex="-1">This deserves a person, not a picture.</h2>
+  <p>We won’t turn this sentence into a misunderstanding. If you are having a hard time, please talk to someone you trust.</p>
+  <p>In Belgium you can call <a href="tel:1813">1813</a> (suicide prevention, Dutch) or <a href="tel:106">106</a> (Tele-Onthaal, Dutch). In immediate danger, call <a href="tel:112">112</a>.</p>
+  <div><button id="b-care">Back to the start</button></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const INK={blue:'#2438ff',red:'#ff4326',yellow:'#ffd400'};
+const GROUND={white:'#ffffff',yellow:'#ffdb2e',pink:'#ffb8cc',sky:'#a9dcff',grey:'#cfcfd4',orange:'#ffb066'};
+const VIEWS=['start','input','load','react','fix','result','care'];
+let S={v:'start',text:'',first:null,last:null,react:'',fix:'',draft:''}, ctl=null, bands=[];
+
+/* ---------- picture: a list of simple forms, cut into slipping bands ---------- */
+const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
+function form(f){
+  const x=num(f.x,-200,1200,500),y=num(f.y,-200,1200,500),w=num(f.w,10,1400,300),h=num(f.h,6,1400,w),r=num(f.r,-360,360,0),n=Math.round(num(f.n,2,14,6)),c=INK[f.ink]||INK.blue,k=Math.max(8,Math.min(w,h)*.14);
+  let g='';const L=-w/2,T=-h/2;
+  switch(f.s){
+    case 'circle':g=`<ellipse rx="${w/2}" ry="${h/2}"/>`;break;
+    case 'ring':g=`<ellipse rx="${w/2}" ry="${h/2}" fill="none" stroke="${c}" stroke-width="${k}"/>`;break;
+    case 'triangle':g=`<path d="M0 ${T}L${w/2} ${h/2}L${L} ${h/2}Z"/>`;break;
+    case 'half':g=`<path d="M${L} 0A${w/2} ${h/2} 0 0 1 ${w/2} 0Z"/>`;break;
+    case 'cross':g=`<path d="M${L} ${T}L${w/2} ${h/2}M${w/2} ${T}L${L} ${h/2}" stroke="${c}" stroke-width="${k}"/>`;break;
+    case 'stripes':for(let i=0;i<n;i++)g+=`<rect x="${L}" y="${T+h*i/n}" width="${w}" height="${h/n*.5}"/>`;break;
+    case 'dots':for(let i=0;i<n;i++)for(let j=0;j<n;j++)g+=`<circle cx="${L+w*(i+.5)/n}" cy="${T+h*(j+.5)/n}" r="${Math.min(w,h)/n*.3}"/>`;break;
+    case 'wave':{let d=`M${L} 0`;for(let i=0;i<n;i++)d+=`q${w/n/2} ${(i%2?1:-1)*h} ${w/n} 0`;g=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${num(h*.25,10,60,24)}"/>`;break}
+    case 'burst':for(let i=0;i<n;i++)g+=`<path d="M0 0L${w/2} ${-k*.7}L${w/2} ${k*.7}Z" transform="rotate(${360*i/n})"/>`;break;
+    case 'text':{const t=String(f.t||'?').slice(0,16);g=`<text text-anchor="middle" y="${h*.36}" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${esc(t)}</text>`;break}
+    default:g=`<rect x="${L}" y="${T}" width="${w}" height="${h}"/>`;
+  }
+  return `<g class="lay" fill="${c}" transform="translate(${x} ${y}) rotate(${r})">${g}</g>`;
+}
+function slips(sc,n){const m=sc.slip*170;return Array.from({length:n},()=>Math.random()<.45?0:(Math.random()*2-1)*m)}
+function draw(id,sc){
+  const el=$(id),N=9,inner=sc.forms.map(form).join(''),off=slips(sc,N);
+  let c='',g='';
+  for(let i=0;i<N;i++){const y=1000*i/N;c+=`<clipPath id="${id}${i}"><rect x="-400" y="${y}" width="1800" height="${1000/N+.6}"/></clipPath>`;g+=`<g clip-path="url(#${id}${i})"><g class="b" transform="translate(${off[i]} 0)">${inner}</g></g>`}
+  el.innerHTML=`<defs>${c}</defs><rect x="-1000" y="-1000" width="3000" height="3000" fill="${GROUND[sc.ground]}"/>${g}`;
+  el.setAttribute('aria-label','Abstract picture: '+sc.reading);
+  bands.push([el,sc]);
+}
+if(!still)setInterval(()=>{for(const [el,sc] of bands){if(sc.slip<.12)continue;const b=el.querySelectorAll('.b');for(let k=0;k<3;k++){const e=b[Math.random()*b.length|0];e&&e.setAttribute('transform',`translate(${Math.random()<.4?0:(Math.random()*2-1)*170*sc.slip} 0)`)}}},700);
+
+/* ---------- built-in readings, used when no AI is available ---------- */
+const F=(s,x,y,w,h,ink,r,n,t)=>({s,x,y,w,h,ink,r,n,t});
+const BOOK=[
+ [/\b(fire|burn\w*|hot|vuur|brand)\b/i,'You need the fire brigade.','orange',[F('triangle',400,560,620,900,'red'),F('triangle',640,660,420,680,'yellow'),F('wave',500,900,1200,120,'blue',0,8)]],
+ [/\b(fine|okay|ok|good|goed|prima)\b/i,'Everything is perfectly level.','grey',[F('square',500,500,1100,60,'blue'),F('stripes',500,740,1100,420,'red',0,7),F('circle',500,250,300,300,'yellow')]],
+ [/\b(cold|cool|ice|chill|koud|koel)\b/i,'You are below zero degrees.','sky',[F('burst',500,480,1000,1000,'blue',0,6),F('burst',500,480,620,620,'red',30,6),F('dots',500,820,900,280,'blue',0,7)]],
+ [/\b(tired|sleep\w*|moe|slaap)\b/i,'You are a battery at two percent.','pink',[F('square',500,500,820,420,'blue'),F('square',160,500,90,340,'yellow'),F('stripes',560,500,560,300,'red',90,4)]],
+ [/\b(miss|love|heart|mis|liefde|hart)\b/i,'You aimed at something and did not hit it.','pink',[F('ring',430,500,760,760,'blue'),F('ring',430,500,380,380,'blue'),F('circle',840,200,150,150,'red'),F('square',600,340,640,18,'red',-32)]],
+ [/\b(weather|rain\w*|sun\w*|weer|regen|zon)\b/i,'You are reporting live from outside.','yellow',[F('circle',680,300,460,460,'red'),F('stripes',400,680,1000,520,'blue',-62,11)]],
+ [/\b(time|late|later|tijd|laat)\b/i,'You are a clock that lost its hands.','grey',[F('ring',500,500,820,820,'blue'),F('square',640,380,380,40,'red',-40),F('square',240,860,340,40,'red',12)]]
+];
+function builtin(text,fix){
+  const src=fix||text;
+  if(!fix){for(const [re,reading,ground,forms] of BOOK){const m=src.match(re);if(m)return{reading,why:'It took one word literally and let go of the rest.',trigger:m[0],ground,slip:.75,forms,own:true}}}
+  const words=src.match(/[\p{L}\p{N}']+/gu)||[src], w=[...words].sort((a,b)=>b.length-a.length)[0].slice(0,16);
+  const g=Object.keys(GROUND)[w.length%6];
+  return fix?{reading:'“'+fix.slice(0,140)+'”',why:'It now repeats your correction back to you.',trigger:'',ground:'white',slip:.04,own:true,forms:[F('circle',500,500,860,860,'yellow'),F('text',500,500,820,300,'blue',0,2,w),F('text',508,494,820,300,'red',0,2,w)]}
+  :{reading:'This is all about “'+w+'”.',why:'It picked the longest word and decided that was the subject.',trigger:w,ground:g==='white'?'sky':g,slip:.8,own:true,forms:[F('text',500,300,1000,420,'blue',-6,2,w),F('text',540,560,1000,420,'red',4,2,w),F('ring',300,760,620,620,'blue'),F('stripes',780,820,460,360,'red',20,6)]};
+}
+const RISK=/\b(suicid\w*|zelfmoord\w*|kill myself|killing myself|end my life|want to die|wanna die|hurt myself|self.?harm\w*|wil(?: ik)? (?:niet meer leven|dood)|mezelf (?:pijn|iets aan)|maak er een eind aan)\b/i;
+
+/* ---------- AI: runs in netlify/functions/interpret.mjs ---------- */
+function clean(o,slipMax,slipMin){
+  if(o?.care===true)return{care:true};
+  if(!o||typeof o.reading!=='string'||!o.reading.trim()||!Array.isArray(o.forms)||o.forms.length<2)throw Error('shape');
+  return{reading:o.reading.slice(0,160),why:String(o.why||'').slice(0,220),trigger:String(o.trigger||'').slice(0,60),ground:GROUND[o.ground]?o.ground:'white',slip:num(o.slip,slipMin,slipMax,slipMax),forms:o.forms.slice(0,12).filter(f=>f&&typeof f==='object')};
+}
+async function interpret(fix){
+  if(RISK.test(S.text+' '+fix))return{care:true};
+  try{
+    const r=await fetch('/api/interpret',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:S.text,fix,reading:(S.last||S.first)?.reading||'',react:S.react})});
+    if(!r.ok)throw Error(r.status);
+    return clean(await r.json(),fix?.15:1,fix?0:.45);
+  }catch(e){return builtin(S.text,fix)}
+}
+
+/* ---------- screens ---------- */
+function show(v,focus=true){
+  S.v=v;bands=[];
+  for(const i of VIEWS)$(i).hidden=i!==v;
+  scrollTo(0,0);
+  const src=o=>o?.own?'Built-in reading: the AI was not used for this one.':'Interpreted by an AI model.';
+  if(v==='react'){
+    const o=S.first;draw('a-react',o);
+    const i=o.trigger?S.text.toLowerCase().indexOf(o.trigger.toLowerCase()):-1;
+    $('r-said').innerHTML=i<0?esc(S.text):esc(S.text.slice(0,i))+'<mark>'+esc(S.text.slice(i,i+o.trigger.length))+'</mark>'+esc(S.text.slice(i+o.trigger.length));
+    $('r-read').textContent=o.reading;$('r-why').textContent=o.why;$('r-src').textContent=src(o);
+  }
+  if(v==='fix'){
+    $('x-h').textContent=S.react==='half'?'Which part did it miss?':'What did you really mean?';
+    $('x-said').textContent=S.text;$('x-read').textContent=(S.last||S.first).reading;$('f-fix').value=S.draft;$('n-fix').textContent='';
+  }
+  if(v==='result'){
+    const ok=!S.last;
+    $('e-h').textContent=ok?'For once, you both meant the same thing.':'The same sentence, before and after you explained it.';
+    $('e-words').hidden=!ok;$('a-first').toggleAttribute('hidden',ok);$('b-more').hidden=ok;
+    if(ok){$('e-words').textContent=S.text;$('e-l1').textContent='What you said';$('e-t1').textContent='';draw('a-last',S.first);$('e-l2').textContent='What AI saw';$('e-t2').textContent=S.first.reading;$('e-src').textContent=src(S.first)}
+    else{draw('a-first',S.first);draw('a-last',S.last);$('e-l1').textContent='First interpretation';$('e-t1').textContent=S.first.reading;$('e-l2').textContent='After your correction';$('e-t2').textContent=S.last.reading+' '+S.last.why;$('e-src').textContent=S.first.own===S.last.own?src(S.last):'One of these is a built-in reading: the AI was not available for it.'}
+  }
+  if(v==='input'){$('f-text').value=S.text;$('n-int').textContent=''}
+  if(focus){if(v==='input')$('f-text').focus();else if(v==='fix')$('f-fix').focus();else $(v).querySelector('h2')?.focus()}
+}
+async function run(fix){
+  const mine=ctl=new AbortController();
+  show('load');
+  const words=(fix||S.text).split(/\s+/);$('l1').textContent=words.join(' ');
+  const shuffle=()=>{$('l2').textContent=[...words].sort(()=>Math.random()-.5).join(' ');$('l2').style.transform=`translate(${Math.random()*24-12}px,${Math.random()*12-6}px)`};
+  shuffle();const t=still?0:setInterval(shuffle,260);
+  const skip=new Promise(r=>mine.signal.addEventListener('abort',()=>r(builtin(S.text,fix))));
+  const [o]=await Promise.all([Promise.race([interpret(fix),skip]),new Promise(r=>setTimeout(r,1300))]);
+  clearInterval(t);if(ctl!==mine)return;
+  if(o.care){S={v:'care',text:'',first:null,last:null,react:'',fix:'',draft:''};return show('care')}
+  if(fix){S.last=o;S.fix=fix;S.draft='';show('result')}else{S.first=o;S.last=null;show('react')}
+}
+const fresh=v=>{S={v,text:'',first:null,last:null,react:'',fix:'',draft:''};show(v)};
+const submit=()=>{const t=$('f-text').value.trim();if(!t){$('n-int').textContent='Type a sentence first.';return $('f-text').focus()}S.text=t;run('')};
+const correct=()=>{const t=$('f-fix').value.trim();if(!t){$('n-fix').textContent='Explain what you meant first.';return $('f-fix').focus()}S.draft=t;run(t)};
+$('egs').innerHTML=['I’m fine.','I’m on fire today!','I miss you.','Great, more rain.'].map(t=>`<button>${t}</button>`).join('');
+$('egs').onclick=e=>{if(e.target.tagName==='BUTTON'){$('f-text').value=S.text=e.target.textContent;$('f-text').focus()}};
+$('b-start').onclick=()=>show('input');
+$('b-int').onclick=submit;$('b-fix').onclick=correct;
+$('f-text').oninput=e=>{S.text=e.target.value;$('n-int').textContent=''};$('f-fix').oninput=e=>{S.draft=e.target.value;$('n-fix').textContent=''};
+for(const [i,f] of [['f-text',submit],['f-fix',correct]])$(i).onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f()}};
+$('b-skip').onclick=()=>ctl.abort();
+$('react').onclick=e=>{const r=e.target.dataset?.r;if(r){S.react=r;show(r==='yes'?'result':'fix')}};
+$('b-back').onclick=()=>show(S.last?'result':'react');
+$('b-more').onclick=()=>show('fix');
+$('b-again').onclick=()=>fresh('input');$('b-end').onclick=$('b-care').onclick=()=>fresh('start');
+
+/* title: the two inks line up as the pointer nears Start */
+const shift=(x,y)=>$('t2').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+addEventListener('pointermove',e=>{if(S.v!=='start'||e.pointerType==='touch')return;const b=$('b-start').getBoundingClientRect(),dx=e.clientX-b.x-b.width/2,dy=e.clientY-b.y-b.height/2,d=Math.max(0,Math.hypot(dx,dy)-60)/Math.hypot(innerWidth,innerHeight);shift(60*d,-34*d)});
+
+const boot=d=>{if(d&&VIEWS.includes(d.v)){S={...S,...d};if(S.v==='load')S.v=S.first?'fix':'input'}show(S.v,false)};
+boot();
+}
+</script>
+</body>
+</html>
